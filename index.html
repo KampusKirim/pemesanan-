@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pesan antar makanan, jastip, dan antar barang ringan di sekitar kampus UNIMED melalui WhatsApp.">
+  <meta name="theme-color" content="#f7faf8">
+  <title>Beranda | KampusKirim</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="orders.js" defer></script>
+  <script src="database-config.js" defer></script>
+  <script src="database.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+  <div class="drawer-backdrop" id="backdrop" hidden></div>
+  <aside class="sidebar" id="sidebar" aria-label="Menu KampusKirim">
+    <div class="sidebar-header">
+      <a class="brand" href="#beranda" aria-label="KampusKirim, Beranda">
+        <img src="assets/favicon.svg" alt="" width="42" height="42">
+        <span>Kampus<span>Kirim</span></span>
+      </a>
+      <button class="icon-button drawer-close" id="close-menu" type="button" aria-label="Tutup menu"></button>
+    </div>
+    <nav class="navigation" aria-label="Navigasi utama" id="navigation"></nav>
+    <div class="sidebar-bottom">
+      <p class="sidebar-caption">KampusKirim · UNIMED</p>
+    </div>
+  </aside>
+
+  <div class="workspace" id="workspace">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="icon-button menu-button" id="open-menu" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Buka menu"></button>
+        <span class="topbar-title" id="page-label">Beranda</span>
+        <a class="coverage-chip" href="#bantuan/area" aria-label="Area layanan, sekitar UNIMED"><span data-icon="pin"></span> Sekitar UNIMED</a>
+      </div>
+    </header>
+    <main class="page" id="konten" tabindex="-1"></main>
+    <noscript><p class="noscript">Aktifkan JavaScript di browser untuk mengisi formulir dan menyiapkan pesan KampusKirim.</p></noscript>
+  </div>
+
+  <dialog class="dialog" id="contact-dialog" aria-labelledby="contact-title">
+    <div class="dialog-top">
+      <h2 id="contact-title">Hubungi admin</h2>
+      <form method="dialog"><button class="icon-button" type="submit" aria-label="Tutup daftar admin" data-icon="close"></button></form>
+    </div>
+    <p>Pilih salah satu nomor untuk membuka chat WhatsApp.</p>
+    <div class="admin-list" id="admin-list"></div>
+  </dialog>
+
+  <dialog class="dialog" id="delete-dialog" aria-labelledby="delete-title">
+    <div class="dialog-top"><h2 id="delete-title">Hapus pesanan dari perangkat?</h2></div>
+    <p>Catatan pesanan ini akan dihapus dari riwayat di browser ini.</p>
+    <form class="actions" method="dialog">
+      <button class="button button-outline" type="submit" value="cancel" autofocus>Batal</button>
+      <button class="button button-danger" type="submit" value="delete">Hapus pesanan</button>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="copy-dialog" aria-labelledby="copy-title">
+    <div class="dialog-top">
+      <h2 id="copy-title">Salin pesan secara manual</h2>
+      <form method="dialog"><button class="icon-button" type="submit" aria-label="Tutup pesan" data-icon="close"></button></form>
+    </div>
+    <p>Pilih teks di bawah, lalu salin ke chat WhatsApp admin.</p>
+    <textarea id="manual-message" aria-label="Template pesan WhatsApp" rows="9" readonly></textarea>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
