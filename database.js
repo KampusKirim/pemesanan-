@@ -119,7 +119,9 @@ window.KampusDatabase = (() => {
   }
 
   async function signUp(email, password, fullName) {
-    const data = await authRequest('signup', {
+    const redirectTo = `${location.origin}${location.pathname}`;
+    const query = new URLSearchParams({ redirect_to: redirectTo });
+    const data = await authRequest(`signup?${query}`, {
       email: email.trim().toLowerCase(), password,
       data: { full_name: fullName.trim() },
     });
