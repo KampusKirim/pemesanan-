@@ -552,6 +552,7 @@ const DELIVERY_ROUNDING = 500;
           <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com">
           <label class="field-label" for="auth-password">Password</label>
           <input id="auth-password" name="password" type="password" autocomplete="${registering ? 'new-password' : 'current-password'}" required minlength="6" placeholder="Minimal 6 karakter">
+          ${registering ? '' : '<p class="auth-switch"><a href="#forgot-password">Lupa password?</a></p>'}
           <p class="auth-error" id="auth-error" role="alert" hidden></p>
           <button class="button button-primary" id="auth-submit" type="submit">${registering ? 'Daftar' : 'Masuk'}</button>
           <p class="auth-switch">${registering ? 'Sudah punya akun?' : 'Belum punya akun?'}
@@ -600,6 +601,85 @@ const DELIVERY_ROUNDING = 500;
         errorNode.hidden = false;
         button.disabled = false;
         button.textContent = registering ? 'Daftar' : 'Masuk';
+      }
+    });
+  }
+
+  function forgotPasswordView() {
+    page.innerHTML = heading('Lupa password?', 'Masukkan email akunmu. Jika terdaftar, kami akan mengirim tautan untuk membuat password baru.') +
+      `<div class="auth-layout">
+        <form class="surface auth-card" id="forgot-password-form">
+          <label class="field-label" for="reset-email">Email</label>
+          <input id="reset-email" name="email" type="email" autocomplete="email" required placeholder="nama@email.com">
+          <p class="auth-error" id="reset-error" role="status" hidden></p>
+          <button class="button button-primary" id="reset-submit" type="submit">Kirim tautan reset</button>
+          <p class="auth-switch"><a href="#login">Kembali ke halaman masuk</a></p>
+        </form>
+      </div>`;
+
+    const form = element('forgot-password-form');
+    const errorNode = element('reset-error');
+    const button = element('reset-submit');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      errorNode.hidden = true;
+      button.disabled = true;
+      button.textContent = 'Mengirim…';
+      try {
+        await KampusDatabase.requestPasswordReset(new FormData(form).get('email'));
+        errorNode.textContent = 'Jika email terdaftar, tautan reset password akan dikirim. Periksa juga folder spam.';
+        errorNode.classList.add('auth-success');
+        errorNode.hidden = false;
+        button.textContent = 'Tautan dikirim';
+      } catch (error) {
+        errorNode.textContent = error.message || 'Tautan reset tidak dapat dikirim. Coba lagi.';
+        errorNode.classList.remove('auth-success');
+        errorNode.hidden = false;
+        button.disabled = false;
+        button.textContent = 'Kirim tautan reset';
+      }
+    });
+  }
+
+  function resetPasswordView() {
+    page.innerHTML = heading('Buat password baru', 'Tautan reset hanya dapat digunakan sekali. Setelah berhasil, masuk kembali dengan password baru.') +
+      `<div class="auth-layout">
+        <form class="surface auth-card" id="new-password-form">
+          <label class="field-label" for="new-password">Password baru</label>
+          <input id="new-password" name="password" type="password" autocomplete="new-password" required minlength="6" placeholder="Minimal 6 karakter">
+          <label class="field-label" for="confirm-password">Ulangi password baru</label>
+          <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required minlength="6" placeholder="Ulangi password baru">
+          <p class="auth-error" id="new-password-error" role="alert" hidden></p>
+          <button class="button button-primary" id="new-password-submit" type="submit">Simpan password baru</button>
+          <p class="auth-switch"><a href="#forgot-password">Minta tautan reset baru</a></p>
+        </form>
+      </div>`;
+
+    const form = element('new-password-form');
+    const errorNode = element('new-password-error');
+    const button = element('new-password-submit');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      errorNode.hidden = true;
+      const data = new FormData(form);
+      const password = String(data.get('password') || '');
+      if (password !== data.get('confirmPassword')) {
+        errorNode.textContent = 'Password tidak sama. Periksa kembali kedua kolom.';
+        errorNode.hidden = false;
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Menyimpan…';
+      try {
+        await KampusDatabase.updatePassword(password);
+        await KampusDatabase.signOut();
+        showToast('Password berhasil diubah. Silakan masuk dengan password baru.');
+        go('login');
+      } catch (error) {
+        errorNode.textContent = error.message || 'Password belum dapat diperbarui. Coba minta tautan reset baru.';
+        errorNode.hidden = false;
+        button.disabled = false;
+        button.textContent = 'Simpan password baru';
       }
     });
   }
@@ -1205,8 +1285,9 @@ const DELIVERY_ROUNDING = 500;
       key = '';
       id = '';
     }
-    const section = ['riwayat', 'bantuan', 'admin', 'akun', 'login', 'register'].includes(route) ?
-      (['login', 'register'].includes(route) ? 'akun' : route) :
+    const authRoutes = ['login', 'register', 'forgot-password', 'reset-password'];
+    const section = ['riwayat', 'bantuan', 'admin', 'akun', ...authRoutes].includes(route) ?
+      (authRoutes.includes(route) ? 'akun' : route) :
       ['pesan', 'form', 'review', 'whatsapp'].includes(route) ? 'pesan' : 'beranda';
     const navItems = navigationItems();
     const title = navItems.find(entry => entry[0] === section)?.[2] || 'Beranda';
@@ -1217,6 +1298,8 @@ const DELIVERY_ROUNDING = 500;
     if (drawerOpen) setDrawer(false, false);
 
     if (route === 'login' || route === 'register') authView(route);
+    else if (route === 'forgot-password') forgotPasswordView();
+    else if (route === 'reset-password') resetPasswordView();
     else if (route === 'akun') accountView();
     else if (route === 'admin') void adminDashboardView();
     else if (route === 'form' && Object.hasOwn(services, key)) {

@@ -139,6 +139,19 @@ window.KampusDatabase = (() => {
     return nextSession.user;
   }
 
+  async function requestPasswordReset(email) {
+    const redirectTo = `${location.origin}${location.pathname}`;
+    const query = new URLSearchParams({ redirect_to: redirectTo });
+    await authRequest(`recover?${query}`, { email: email.trim().toLowerCase() });
+  }
+
+  async function updatePassword(password) {
+    await apiRequest('/auth/v1/user', {
+      method: 'PUT',
+      body: JSON.stringify({ password }),
+    });
+  }
+
   async function signOut() {
     try {
       if (session) await apiRequest('/auth/v1/logout?scope=local', { method: 'POST' });
@@ -179,13 +192,16 @@ window.KampusDatabase = (() => {
         const user = await checkedFetch(`${supabaseUrl}/auth/v1/user`, {
           headers: headers(accessToken),
         });
+        const isRecovery = hash.get('type') === 'recovery';
         writeSession({
           access_token: accessToken,
           refresh_token: refreshToken,
           expires_at: Math.floor(Date.now() / 1000) + Number(hash.get('expires_in') || 3600),
           user,
         });
-        history.replaceState(null, '', `${location.pathname}${location.search}#akun`);
+        history.replaceState(null, '', `${location.pathname}${location.search}#${isRecovery ? 'reset-password' : 'akun'}`);
+      } else if (hash.get('type') === 'recovery') {
+        history.replaceState(null, '', `${location.pathname}${location.search}#forgot-password`);
       }
     } catch {
       writeSession(null);
@@ -357,7 +373,8 @@ window.KampusDatabase = (() => {
   }
 
   return Object.freeze({
-    isConfigured, initialize, getAuthState, signUp, signIn, signOut, refreshAdminState,
+    isConfigured, initialize, getAuthState, signUp, signIn, requestPasswordReset, updatePassword,
+    signOut, refreshAdminState,
     saveOrder, markOrderSent, listOrders, setOrderStatus, uploadProof, deleteProof, proofUrl,
   });
 })();
