@@ -184,6 +184,7 @@ window.KampusDatabase = (() => {
   }
 
   async function initialize() {
+    let recoveryError = '';
     try {
       const hash = new URLSearchParams(window.location.hash.slice(1));
       const accessToken = hash.get('access_token');
@@ -202,18 +203,24 @@ window.KampusDatabase = (() => {
         history.replaceState(null, '', `${location.pathname}${location.search}#${isRecovery ? 'reset-password' : 'akun'}`);
       } else if (hash.get('type') === 'recovery') {
         history.replaceState(null, '', `${location.pathname}${location.search}#forgot-password`);
+        recoveryError = 'Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan reset baru.';
       }
     } catch {
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      if (hash.get('type') === 'recovery') {
+        history.replaceState(null, '', `${location.pathname}${location.search}#forgot-password`);
+        recoveryError = 'Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan reset baru.';
+      }
       writeSession(null);
     }
-    if (!session) return { user: null, isAdmin: false, error: '' };
+    if (!session) return { user: null, isAdmin: false, error: '', recoveryError };
     try {
       await validSession();
       await refreshAdminState();
     } catch {
-      return { user: null, isAdmin: false, error: '' };
+      return { user: null, isAdmin: false, error: '', recoveryError };
     }
-    return getAuthState();
+    return { ...getAuthState(), recoveryError };
   }
 
   function getAuthState() {

@@ -1441,5 +1441,8 @@ const DELIVERY_ROUNDING = 500;
   });
   setDrawer(false, false);
   render(false);
-  KampusDatabase.initialize().then(() => render(false));
+  KampusDatabase.initialize().then(auth => {
+    render(false);
+    if (auth.recoveryError) showToast(auth.recoveryError);
+  });
 })();
